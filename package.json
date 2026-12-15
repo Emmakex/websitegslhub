@@ -6,7 +6,7 @@
   "license": "AGPL-3.0-only",
   "packageManager": "npm@10.9.2",
   "engines": {
-    "node": ">=20.9.0"
+    "node": "^22.23.5 || ^24.22.3 || >=26.13.1"
   },
   "scripts": {
     "dev": "next dev",
@@ -15,19 +15,20 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "seed:pilot-executions": "payload run scripts/seed-pilot-executions.ts",
-    "verify:local-artifact-recovery": "payload run scripts/verify-local-artifact-recovery.ts"
+    "verify:local-artifact-recovery": "payload run scripts/verify-local-artifact-recovery.ts",
+    "audit:security": "npm audit --omit=dev --audit-level=low"
   },
   "dependencies": {
-    "@payloadcms/db-mongodb": "3.75.0",
-    "@payloadcms/next": "3.75.0",
-    "@payloadcms/richtext-lexical": "3.75.0",
+    "@payloadcms/db-mongodb": "3.96.0",
+    "@payloadcms/next": "3.96.0",
+    "@payloadcms/richtext-lexical": "3.96.0",
     "graphql": "^16.11.0",
-    "mongodb": "6.21.0",
-    "next": "16.2.10",
-    "payload": "3.75.0",
-    "react": "19.2.7",
-    "react-dom": "19.2.7",
-    "sharp": "^0.34.4"
+    "mongodb": "7.10.0",
+    "next": "16.5.1",
+    "payload": "3.96.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sharp": "0.35.6"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.3",
@@ -35,8 +36,24 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "eslint": "^9.0.0",
-    "eslint-config-next": "16.2.10",
+    "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5.9.0"
-  }
+  },
+  "overrides": {
+    "monaco-editor": {
+      "dompurify": "^3.4.19"
+    },
+    "@lexical/headless": {
+      "happy-dom": "^21.0.4"
+    },
+    "mongoose": {
+      ".": "9.12.2",
+      "mongodb": "$mongodb"
+    },
+    "payload": {
+      "undici": "7.30.5"
+    }
+  },
+  "type": "module"
 }
