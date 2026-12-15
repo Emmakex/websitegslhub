@@ -48,9 +48,10 @@ try {
   // fixtures exist exclusively in the isolated, disposable CI database.
   const title = 'Disposable CI research fixture';
   const date = '2026-01-01T00:00:00.000Z';
-  const user = result.user;
+  assert.equal(result.user.role, 'admin');
+  const user = { ...result.user, collection: 'users' as const };
   const area = await payload.create({ collection: 'research-areas', user, overrideAccess: false,
-    data: { title, slug: 'ci-area', summary: title, code: 'CI' } });
+    data: { title, slug: 'ci-area', summary: title, code: 'GEO' } });
   const researcher = await payload.create({ collection: 'researchers', user, overrideAccess: false,
     data: { name: title, slug: 'eduardo-yauri', role: 'CI fixture', biography: title, researchAreas: [area.id] } });
   const relations = { researchAreas: [area.id], researchers: [researcher.id] };
@@ -74,6 +75,15 @@ try {
     data: { name: title, slug: 'ci-ai-system', systemCode: 'GSL-AISYS-001', provider: 'CI fixture',
       description: title, lifecycleStatus: 'preview', accessModes: ['authenticated-web'],
       identificationMethod: title, benchmarks: [benchmark.id], experiments: [experiment.id], ...relations } });
+  const definitionBatch = await payload.create({ collection: 'test-data-batches', user, overrideAccess: false,
+    data: { label: 'Disposable CI metric definitions', scenario: 'pilot-metric-definitions' } });
+  const definitionReq = await createLocalReq({ user }, payload);
+  definitionReq.routeParams = { id: String(definitionBatch.id) };
+  const definitionResponse = await generateTestDataBatchEndpoint.handler(definitionReq);
+  assert.equal(definitionResponse.status, 200, JSON.stringify(await definitionResponse.json()));
+  const definitions = await payload.findByID({ collection: 'test-data-batches', id: definitionBatch.id, user, overrideAccess: false, depth: 0 });
+  assert.equal(definitions.recordCount, 4);
+  console.log('GSLHUB_CI_METRIC_DEFINITIONS_READY');
   const batch = await payload.create({ collection: 'test-data-batches', user, overrideAccess: false,
     data: { label: title, scenario: 'full-research-pipeline' } });
   const req = await createLocalReq({ user }, payload);
@@ -96,6 +106,17 @@ try {
     const stored = await payload.find({ collection: record.collectionSlug, user, overrideAccess: false,
       where: { id: { equals: record.recordId } }, depth: 0, draft: true });
     assert.equal(stored.totalDocs, 0, record.collectionSlug);
+  }
+  for (const record of definitions.records ?? []) {
+    const stored = await payload.find({ collection: 'metric-definitions', user, overrideAccess: false,
+      where: { id: { equals: record.recordId } }, depth: 0, draft: true });
+    assert.equal(stored.totalDocs, 1, 'Pipeline cleanup must preserve its independent metric definitions');
+  }
+  await payload.delete({ collection: 'test-data-batches', id: definitionBatch.id, user, overrideAccess: false });
+  for (const record of definitions.records ?? []) {
+    const stored = await payload.find({ collection: 'metric-definitions', user, overrideAccess: false,
+      where: { id: { equals: record.recordId } }, depth: 0, draft: true });
+    assert.equal(stored.totalDocs, 0, 'Disposable metric definition cleanup');
   }
   console.log('GSLHUB_CI_SCIENTIFIC_PIPELINE_27_CLEANUP_OK');
   await payload.delete({ collection: 'users', id: created.id, overrideAccess: true });
