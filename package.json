@@ -49,6 +49,9 @@
     },
     "mongoose": {
       "mongodb": "$mongodb"
+    },
+    "payload": {
+      "undici": "7.30.5"
     }
   },
   "type": "module"
