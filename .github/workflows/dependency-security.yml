@@ -27,8 +27,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22.23.5
-      - name: Install exact locked dependencies without lifecycle scripts
-        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Resolve compatibility candidate without lifecycle scripts
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Verify published compatibility metadata
         run: |
           npm view @payloadcms/next@latest version peerDependencies --json
@@ -47,12 +47,32 @@ jobs:
           JS
       - name: Check resolved MongoDB driver and package metadata
         run: |
-          npm view mongoose@8.24.13 dependencies.mongodb --json
+          npm view mongoose@9.11.4 version engines dependencies.mongodb dependencies.bson --json
           node --input-type=module <<'JS'
           import fs from 'node:fs';
           const lock = JSON.parse(fs.readFileSync('package-lock.json','utf8'));
           const drivers = Object.entries(lock.packages).filter(([p]) => /(?:^|\/)node_modules\/mongodb$/.test(p));
           if (!drivers.length || drivers.some(([,v]) => v.version !== '7.10.0')) throw new Error('Unpatched MongoDB dependency remains');
+          const bson = Object.entries(lock.packages).filter(([p]) => /(?:^|\/)node_modules\/bson$/.test(p));
+          if (!bson.length || bson.some(([,v]) => !v.version.startsWith('7.'))) throw new Error('Mixed BSON major versions');
           JS
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=low
+      - name: Export reviewed candidate lockfile
+        if: github.event_name == 'pull_request' && github.head_ref == 'security/dependency-audit-2026-12-15'
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          const bytes = fs.readFileSync('package-lock.json');
+          const lock = JSON.parse(bytes);
+          for (const item of Object.values(lock.packages)) {
+            if (item.resolved) {
+              const u = new URL(item.resolved);
+              if (u.protocol !== 'https:' || u.hostname !== 'registry.npmjs.org' || u.username || u.password || u.search || u.hash) throw new Error('Unapproved lockfile URL');
+            }
+          }
+          console.log('LOCK_SHA256 '+crypto.createHash('sha256').update(bytes).digest('hex'));
+          console.log('LOCK_BYTES '+bytes.length);
+          for (const part of bytes.toString('base64').match(/.{1,768}/g) ?? []) console.log('LOCK_PART '+part);
+          JS

@@ -52,6 +52,9 @@
     },
     "payload": {
       "undici": "7.30.5"
+    },
+    "@payloadcms/db-mongodb": {
+      "mongoose": "9.11.4"
     }
   },
   "type": "module"
