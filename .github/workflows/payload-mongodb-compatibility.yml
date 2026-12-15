@@ -47,6 +47,7 @@ jobs:
         run: |
           set -euo pipefail
           npx --no-install payload run scripts/ci-payload-mongodb-smoke.ts | tee "$RUNNER_TEMP/payload-mongodb-smoke.log"
+          grep -Fxq GSLHUB_CI_SCIENTIFIC_PIPELINE_27_CLEANUP_OK "$RUNNER_TEMP/payload-mongodb-smoke.log"
           grep -Fxq GSLHUB_PAYLOAD_MONGODB_AUTH_CRUD_OK "$RUNNER_TEMP/payload-mongodb-smoke.log"
       - name: Stop disposable database
         if: always()
