@@ -50,6 +50,15 @@ jobs:
             if (/(?:^|\/)node_modules\/(?:mongodb|mongoose|next|payload|sharp|@payloadcms\/[^/]+)$/.test(path)) console.log(path, p.version);
           }
           JS
+      - name: Check resolved MongoDB driver and package metadata
+        run: |
+          npm view mongoose@8.24.13 dependencies.mongodb --json
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const lock = JSON.parse(fs.readFileSync('package-lock.json','utf8'));
+          const drivers = Object.entries(lock.packages).filter(([p]) => /(?:^|\/)node_modules\/mongodb$/.test(p));
+          if (!drivers.length || drivers.some(([,v]) => v.version !== '7.10.0')) throw new Error('Unpatched MongoDB dependency remains');
+          JS
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=low
       - name: Export reviewed candidate lockfile

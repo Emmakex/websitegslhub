@@ -39,5 +39,16 @@
     "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5.9.0"
+  },
+  "overrides": {
+    "monaco-editor": {
+      "dompurify": "^3.4.19"
+    },
+    "@lexical/headless": {
+      "happy-dom": "^21.0.4"
+    },
+    "mongoose": {
+      "mongodb": "$mongodb"
+    }
   }
 }
