@@ -28,7 +28,7 @@ jobs:
           node-version: 22.23.5
       - name: Install candidate
         run: |
-          if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+          npm ci --no-audit --no-fund
       - name: Start isolated MongoDB replica set
         run: |
           set -euo pipefail
