@@ -50,5 +50,6 @@
     "mongoose": {
       "mongodb": "$mongodb"
     }
-  }
+  },
+  "type": "module"
 }
