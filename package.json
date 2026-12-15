@@ -48,7 +48,7 @@
       "happy-dom": "^21.0.4"
     },
     "mongoose": {
-      ".": "9.11.4",
+      ".": "9.12.2",
       "mongodb": "$mongodb"
     },
     "payload": {
