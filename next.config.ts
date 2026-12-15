@@ -22,6 +22,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   deploymentId: resolveDeploymentId(),
+  // Hostinger's build sandbox refuses Turbopack's local TCP worker connections.
+  experimental: {
+    turbopackPluginRuntimeStrategy: 'workerThreads',
+  },
 };
 
 export default withPayload(nextConfig);
