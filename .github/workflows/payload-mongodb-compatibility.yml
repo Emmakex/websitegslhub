@@ -44,7 +44,10 @@ jobs:
           done
           exit 1
       - name: Verify actual Payload login and CRUD
-        run: npx --no-install payload run scripts/ci-payload-mongodb-smoke.ts
+        run: |
+          set -euo pipefail
+          npx --no-install payload run scripts/ci-payload-mongodb-smoke.ts | tee "$RUNNER_TEMP/payload-mongodb-smoke.log"
+          grep -Fxq GSLHUB_PAYLOAD_MONGODB_AUTH_CRUD_OK "$RUNNER_TEMP/payload-mongodb-smoke.log"
       - name: Stop disposable database
         if: always()
         run: docker rm -f gslhub-ci-mongo || true
