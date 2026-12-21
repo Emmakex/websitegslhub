@@ -38,7 +38,7 @@
     "eslint": "^9.0.0",
     "eslint-config-next": "16.5.2",
     "tailwindcss": "4.3.3",
-    "typescript": "^5.9.0"
+    "typescript": "^7.1.2"
   },
   "overrides": {
     "monaco-editor": {
