@@ -47,7 +47,7 @@ jobs:
           JS
       - name: Check resolved MongoDB driver and package metadata
         run: |
-          npm view mongoose@9.12.2 version engines dependencies.mongodb dependencies.bson --json
+          npm view mongoose@9.13.6 version engines dependencies.mongodb dependencies.bson --json
           node --input-type=module <<'JS'
           import fs from 'node:fs';
           const lock = JSON.parse(fs.readFileSync('package-lock.json','utf8'));
