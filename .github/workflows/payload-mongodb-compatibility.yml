@@ -20,7 +20,7 @@ jobs:
       NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3100
       PAYLOAD_SECRET: disposable-ci-only-secret-not-for-production-2026
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-node@v4
